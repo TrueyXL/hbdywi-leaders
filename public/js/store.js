@@ -25,7 +25,7 @@ export const UNLOCKS = { ebook: ['ebook'], audio: ['audio'], companion: ['compan
 export const shareLink = (l) => `${SITE}/join?ref=${l.ref}&circle=${encodeURIComponent(l.circle)}&leader=${encodeURIComponent(l.first)}`;
 export const shortLink = (l) => `imanigreen.com/join?ref=${l.ref}`;
 
-const K = 'hbl_db', S = 'hbl_session';
+const K = 'hbl_db2', S = 'hbl_session2';
 const now = Date.now(), day = 864e5;
 const seed = () => ({
   leaders: [
@@ -36,7 +36,6 @@ const seed = () => ({
     { ref: 'JAS7K2', first: 'Tasha', last: 'Williams', email: 'tasha@example.com', joined: now - 9 * day, product: 'ebook' },
     { ref: 'JAS7K2', first: 'Monique', last: 'Reyes', email: 'monique@example.com', joined: now - 6 * day, product: 'bundle' },
     { ref: 'JAS7K2', first: 'Andrea', last: 'Lewis', email: 'andrea@example.com', joined: now - 3 * day, product: 'audio' },
-    { ref: 'JAS7K2', first: 'Kayla', last: 'Brooks', email: 'kayla@example.com', joined: now - 1 * day, product: null },
     ...['Dana Price:ebook', 'Erin Moss:bundle', 'Gina Shaw:companion', 'Lena Ford:ebook', 'Rae Kim:audio'].map((x, i) => {
       const [n, p] = x.split(':'); const [first, last] = n.split(' ');
       return { ref: 'BRI4M8', first, last, email: first.toLowerCase() + '@example.com', joined: now - (15 - i * 2) * day, product: p };
@@ -75,17 +74,18 @@ export const session = () => { try { return JSON.parse(localStorage.getItem(S));
 export const logout = () => localStorage.removeItem(S);
 
 export function me() { const s = session(); if (!s) return null; const d = db(); const l = d.leaders.find((x) => x.id === s.id); return l ? { ...l, members: d.members.filter((m) => m.ref === l.ref).sort((a, b) => b.joined - a.joined) } : null; }
+// Joining a circle requires a digital purchase first, so every member counts.
 export const qualified = (members) => members.filter((m) => m.product);
 
 export function requestMeeting() { const d = db(), l = d.leaders.find((x) => x.id === session()?.id); if (l) { l.meeting = 'requested'; save(d); } }
 
 const NAMES = ['Ashley Grant:ebook', 'Brittany Cole:bundle', 'Chantel Ruiz:audio', 'Destiny Park:companion', 'Faith Nolan:ebook', 'Imani Ross:bundle'];
 /** Demo only: someone joins and buys through this leader's link. */
-export function simulateJoin(ref, { paid = true } = {}) {
+export function simulateJoin(ref) {
   const d = db(); const used = new Set(d.members.map((m) => m.first));
   const pick = NAMES.find((x) => !used.has(x.split(' ')[0])) || 'Grace Lee:ebook';
   const [n, p] = pick.split(':'); const [first, last] = n.split(' ');
-  d.members.push({ ref, first, last, email: first.toLowerCase() + '@example.com', joined: Date.now(), product: paid ? p : null }); save(d);
+  d.members.push({ ref, first, last, email: first.toLowerCase() + '@example.com', joined: Date.now(), product: p }); save(d);
 }
 
 // ---------- admin (Imani + web team) ----------

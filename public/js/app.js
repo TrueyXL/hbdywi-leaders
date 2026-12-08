@@ -17,7 +17,7 @@ function demoBar(extra = '') {
   d.addEventListener('click', (e) => { const b = e.target.closest('[data-d]'); if (!b) return;
     if (b.dataset.d === 'reset') { S.resetDemo(); location.href = './'; }
     if (b.dataset.d === 'join') { S.simulateJoin(S.me().ref); toast('A new member bought through your link'); render(); }
-    if (b.dataset.d === 'pend') { S.simulateJoin(S.me().ref, { paid: false }); toast('Someone joined (no purchase yet)'); render(); } });
+  });
 }
 
 // ---------- log in ----------
@@ -28,7 +28,7 @@ function loginView(note = '') {
       <span class="eyebrow" style="color:var(--gold)">Accountability Circle leaders</span>
       <h1>Your circle, at a glance.</h1>
       <ul style="margin:0;padding-left:1.2em;color:#f0d9c8">
-        <li>See everyone who joined through your link</li><li>Track who has bought their digital product</li>
+        <li>See everyone who bought and joined through your link</li><li>See which digital product each member bought</li>
         <li>Unlock a <b style="color:#fff">virtual meeting with Imani</b> at ${S.UNLOCK_AT} members</li><li>Your share link, QR code and welcome pack</li></ul></div>
     <div class="form"><form id="f" novalidate>
       <h2>Leader log in</h2>
@@ -93,7 +93,7 @@ function dashboard(l) {
           <p>${q.length} members bought their digital product through your link. ${l.meeting === 'requested' ? '<b>Request sent:</b> Imani will email you to pick a time.' : 'Pick a time with Imani for your circle.'}</p>
           ${l.meeting === 'requested' ? '' : '<p style="margin-top:12px"><button class="btn" id="meet">Request my meeting with Imani</button></p>'}`
         : `<span class="eyebrow" style="color:var(--gold)">🔒 Locked · ${S.UNLOCK_AT - n} to go</span><h2>Virtual meeting with Imani</h2>
-          <p>When <b>${S.UNLOCK_AT} people</b> join through your link <b>and</b> buy a digital product, your circle unlocks a live virtual meeting with Imani.</p>
+          <p>When <b>${S.UNLOCK_AT} people</b> buy a digital product and join through your link, your circle unlocks a live virtual meeting with Imani.</p>
           <div class="dots">${Array.from({ length: S.UNLOCK_AT }, (_, i) => `<i class="${i < n ? 'on' : ''}">${i < n ? '✓' : i + 1}</i>`).join('')}</div>`}</div>
     </section>
 
@@ -121,12 +121,11 @@ function dashboard(l) {
 
     <section class="card" style="margin-top:20px">
       <div style="display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap"><div><span class="eyebrow">Your circle</span>
-        <h2 style="margin:4px 0 0">${l.members.length} joined · ${q.length} purchased</h2></div>
-        <span class="small muted">Only members who bought a digital product count toward the ${S.UNLOCK_AT}.</span></div>
-      ${l.members.length ? `<div style="overflow:auto"><table><thead><tr><th>Member</th><th>Joined</th><th>Digital product</th><th>Counts?</th></tr></thead><tbody>
-        ${l.members.map((m) => `<tr><td><b>${esc(m.first)} ${esc(m.last[0])}.</b></td><td>${when(m.joined)}</td>
-          <td>${m.product ? esc(S.PRODUCTS[m.product].name) : '<span class="muted">Not yet</span>'}</td>
-          <td>${m.product ? '<span class="pill">✓ Counts</span>' : '<span class="pill wait">Waiting on purchase</span>'}</td></tr>`).join('')}</tbody></table></div>`
+        <h2 style="margin:4px 0 0">${q.length} ${q.length === 1 ? 'member' : 'members'}</h2></div>
+        <span class="small muted">Members buy a digital product before they can join, so everyone here counts toward the ${S.UNLOCK_AT}.</span></div>
+      ${q.length ? `<div style="overflow:auto"><table><thead><tr><th>Member</th><th>Joined</th><th>Digital product</th><th></th></tr></thead><tbody>
+        ${q.map((m) => `<tr><td><b>${esc(m.first)} ${esc(m.last[0])}.</b></td><td>${when(m.joined)}</td>
+          <td>${esc(S.PRODUCTS[m.product].name)}</td><td><span class="pill">✓ Counts</span></td></tr>`).join('')}</tbody></table></div>`
         : '<p class="muted">No one yet. Share your link to get started!</p>'}
     </section>
   </main>`;
@@ -136,7 +135,7 @@ function dashboard(l) {
   $('#meet')?.addEventListener('click', () => { S.requestMeeting();
     location.href = `mailto:${S.IMANI}?subject=${encodeURIComponent(`Circle meeting unlocked: ${l.circle} (${l.ref})`)}&body=${encodeURIComponent(`Hi Imani,\n\nMy circle "${l.circle}" reached ${q.length} members. We'd love to book our virtual meeting.\n\n${l.first} ${l.last}`)}`;
     setTimeout(render, 500); });
-  demoBar('<button data-d="join">+ Member buys via my link</button><button data-d="pend">+ Joins, no purchase</button>');
+  demoBar('<button data-d="join">+ Member buys &amp; joins via my link</button>');
 }
 
 function render() {
