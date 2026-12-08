@@ -3,6 +3,8 @@
 // LIVE (next): the same functions call a real backend (accounts + one shared database), so a
 // member who buys through a leader's link on imanigreen.com shows up here on any device.
 export const DEMO = true;
+// The demo bar and demo login hint only show locally or with ?demo=1, never on leaders.imanigreen.com.
+export const SHOW_DEMO = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) || new URLSearchParams(location.search).has('demo');
 export const SITE = 'https://imanigreen.com';
 export const UNLOCK_AT = 5;
 export const IMANI = 'sheryl.imani@gmail.com';
