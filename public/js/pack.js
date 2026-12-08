@@ -1,5 +1,5 @@
-import * as S from './store.js';
-import { qrSvg } from './qr.js';
+import * as S from './store.js?v=20261208b';
+import { qrSvg } from './qr.js?v=20261208b';
 const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 // Admin can open any leader's pack (?id=); a leader sees their own.
 const id = new URLSearchParams(location.search).get('id');

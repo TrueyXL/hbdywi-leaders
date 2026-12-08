@@ -1,4 +1,4 @@
-import * as S from './store.js';
+import * as S from './store.js?v=20261208b';
 const $ = (s, r = document) => r.querySelector(s);
 const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const app = $('#app'), who = $('#who');
@@ -6,7 +6,7 @@ const when = (t) => new Date(t).toLocaleDateString('en-US', { month: 'short', da
 const say = (el, t, k = 'err') => { el.className = 'msg ' + k; el.textContent = t; };
 const toast = (t) => { const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 2200); };
 
-import { qrSvg } from './qr.js';
+import { qrSvg } from './qr.js?v=20261208b';
 
 function demoBar(extra = '') {
   if (!S.SHOW_DEMO) return;
