@@ -9,7 +9,7 @@ const toast = (t) => { const d = document.createElement('div'); d.className = 't
 import { qrSvg } from './qr.js';
 
 function demoBar(extra = '') {
-  if (!S.DEMO) return;
+  if (!S.SHOW_DEMO) return;
   document.querySelector('.demo')?.remove();
   const d = document.createElement('div'); d.className = 'demo';
   d.innerHTML = `<b>DEMO</b> ${extra}<button data-d="reset">Reset demo</button><a href="admin.html" style="color:#f4b618">Admin view</a>`;
@@ -38,7 +38,7 @@ function loginView(note = '') {
       <button class="btn block" type="submit">Log in</button>
       <div class="msg" id="m" aria-live="polite"></div>
       <p class="small"><a href="#" id="forgot">Forgot your password?</a></p>
-      ${S.DEMO ? '<p class="small muted">Demo login: <b>jasmine@example.com</b> · code <b>HB-7K2Q-9FXM</b></p>' : ''}
+      ${S.SHOW_DEMO ? '<p class="small muted">Demo login: <b>jasmine@example.com</b> · code <b>HB-7K2Q-9FXM</b></p>' : ''}
     </form></div></div>`;
   $('#f').onsubmit = async (e) => { e.preventDefault(); const f = e.target;
     try { const r = await S.login(f.email.value, f.pw.value); r.first ? passwordView(true) : render(); } catch (err) { say($('#m'), err.message); } };
