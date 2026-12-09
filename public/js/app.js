@@ -24,6 +24,7 @@ function loginView(note = '') {
     <div class="form"><form id="f" novalidate>
       <h2>Leader log in</h2>
       ${note ? `<p class="msg ok">${note}</p>` : '<p class="muted small">First time? Use the <b>access code</b> from your welcome pack. You\'ll choose your own password right after.</p>'}
+      <p class="muted small">Bought the Digital Companion? It uses this <b>same email and password</b>.</p>
       <div class="field"><label for="em">Email</label><input id="em" name="email" type="email" autocomplete="username" value="${esc(new URLSearchParams(location.search).get('email') || '')}" required></div>
       <div class="field"><label for="pw">Password or access code</label><input id="pw" name="pw" type="password" autocomplete="current-password" required></div>
       <button class="btn block" type="submit">Log in</button>
