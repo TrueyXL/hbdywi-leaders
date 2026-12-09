@@ -1,4 +1,4 @@
-import * as S from './store.js?v=20261209d';
+import * as S from './store.js?v=20261209e';
 const $ = (s, r = document) => r.querySelector(s);
 const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const app = $('#app'), who = $('#who');
@@ -6,19 +6,10 @@ const when = (t) => new Date(t).toLocaleDateString('en-US', { month: 'short', da
 const say = (el, t, k = 'err') => { el.className = 'msg ' + k; el.textContent = t; };
 const toast = (t) => { const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 2200); };
 
-import { qrSvg } from './qr.js?v=20261209d';
+import { qrSvg } from './qr.js?v=20261209e';
 
-function demoBar(extra = '') {
-  if (!S.SHOW_DEMO) return;
-  document.querySelector('.demo')?.remove();
-  const d = document.createElement('div'); d.className = 'demo';
-  d.innerHTML = `<b>DEMO</b> ${extra}<button data-d="reset">Reset demo</button><a href="admin.html" style="color:#f4b618">Admin view</a>`;
-  document.body.appendChild(d);
-  d.addEventListener('click', (e) => { const b = e.target.closest('[data-d]'); if (!b) return;
-    if (b.dataset.d === 'reset') { S.resetDemo(); location.href = './'; }
-    if (b.dataset.d === 'join') { S.simulateJoin(S.me().ref); toast('A new member bought through your link'); render(); }
-  });
-}
+const busy = (btn, on, label) => { if (!btn) return; if (on) { btn.dataset.l = btn.textContent; btn.textContent = label || 'One moment…'; btn.disabled = true; } else { btn.textContent = btn.dataset.l || btn.textContent; btn.disabled = false; } };
+const names = (ps) => ps.map((k) => S.PRODUCTS[k]?.name || k).join(' + ');
 
 // ---------- log in ----------
 function loginView(note = '') {
@@ -38,23 +29,24 @@ function loginView(note = '') {
       <button class="btn block" type="submit">Log in</button>
       <div class="msg" id="m" aria-live="polite"></div>
       <p class="small"><a href="#" id="forgot">Forgot your password?</a></p>
-      ${S.SHOW_DEMO ? '<p class="small muted">Demo login: <b>jasmine@example.com</b> · code <b>HB-7K2Q-9FXM</b></p>' : ''}
     </form></div></div>`;
   $('#f').onsubmit = async (e) => { e.preventDefault(); const f = e.target;
-    try { const r = await S.login(f.email.value, f.pw.value); r.first ? passwordView(true) : render(); } catch (err) { say($('#m'), err.message); } };
+    const b = f.querySelector('button'); busy(b, true, 'Logging in…');
+    try { const r = await S.login(f.email.value, f.pw.value); r.first ? passwordView(true) : dashboard(r.me); } catch (err) { busy(b, false); say($('#m'), err.message); } };
   $('#forgot').onclick = (e) => { e.preventDefault(); resetView($('#em').value); };
-  demoBar();
 }
 
 function resetView(email = '') {
   app.innerHTML = `<main class="wrap" style="max-width:460px"><form class="card" id="f" novalidate>
-    <h2>Reset your password</h2><p class="muted">Enter your leader email. We'll send you a link to choose a new password.</p>
+    <h2>Reset your password</h2><p class="muted">Enter your leader email. We'll email you a new one-time access code; log in with it and choose a new password.</p>
     <div class="field"><label for="em">Email</label><input id="em" type="email" value="${esc(email)}" required></div>
-    <button class="btn block" type="submit">Send reset link</button><div class="msg" id="m"></div>
+    <button class="btn block" type="submit">Email me a new code</button><div class="msg" id="m"></div>
     <p class="small"><a href="./">Back to log in</a></p></form></main>`;
-  $('#f').onsubmit = async (e) => { e.preventDefault();
-    const code = await S.requestReset($('#em').value);
-    say($('#m'), S.DEMO && code ? `Demo: the email would contain a reset link. Use this new code to log in: ${code}` : 'If that email belongs to a leader, a reset link is on its way.', 'ok'); };
+  $('#f').onsubmit = async (e) => { e.preventDefault(); const b = e.target.querySelector('button'), em = $('#em').value.trim();
+    if (!$('#em').checkValidity() || !em) return say($('#m'), 'Enter your email.');
+    busy(b, true, 'Sending…');
+    try { await S.requestReset(em); loginView(`If ${esc(em)} belongs to a leader, a new access code is on its way. Check your inbox (and Promotions or Spam).`); $('#em').value = em; }
+    catch (err) { busy(b, false); say($('#m'), err.message); } };
 }
 
 function passwordView(first) {
@@ -65,10 +57,12 @@ function passwordView(first) {
     <div class="field"><label for="p1">New password</label><input id="p1" type="password" autocomplete="new-password" minlength="8" required></div>
     <div class="field"><label for="p2">Type it again</label><input id="p2" type="password" autocomplete="new-password" required></div>
     <button class="btn gold block" type="submit">Save password</button><div class="msg" id="m"></div>
-    ${first ? '' : '<p class="small"><a href="./">Cancel</a></p>'}</form></main>`;
+    ${first ? '' : '<p class="small"><a href="./" id="cancel">Cancel</a></p>'}</form></main>`;
   $('#f').onsubmit = async (e) => { e.preventDefault();
     if ($('#p1').value !== $('#p2').value) return say($('#m'), 'The two passwords don\'t match.');
-    try { await S.setPassword($('#p1').value); toast('Password saved'); render(); } catch (err) { say($('#m'), err.message); } };
+    const b = e.target.querySelector('button[type=submit]'); busy(b, true, 'Saving…');
+    try { const l = await S.setPassword($('#p1').value); toast('Password saved'); dashboard(l); }
+    catch (err) { busy(b, false); if (/log in again/i.test(err.message)) return loginView('Your access code was already used. Log in with your password, or tap “Forgot your password?”.'); say($('#m'), err.message); } };
 }
 
 // ---------- dashboard ----------
@@ -78,20 +72,20 @@ function accessHtml(key) {
 }
 
 function dashboard(l) {
-  const q = S.qualified(l.members), n = Math.min(q.length, S.UNLOCK_AT), open = q.length >= S.UNLOCK_AT, link = S.shareLink(l);
+  const q = S.qualified(l.members), n = Math.min(q.length, S.UNLOCK_AT), open = q.length >= S.UNLOCK_AT, link = S.shareLink(l), asked = !!l.meeting;
   who.innerHTML = `<span>${esc(l.first)} ${esc(l.last)}</span><button class="btn ghost sm" id="acct">Password</button><button class="btn ghost sm" id="out">Log out</button>`;
   $('#out').onclick = () => { S.logout(); loginView(); }; $('#acct').onclick = () => passwordView(false);
-  const p = S.PRODUCTS[l.product];
+  const p = S.PRODUCTS[l.product] || S.PRODUCTS.bundle;
   app.innerHTML = `<main class="wrap">
     <div class="hello"><div><span class="eyebrow">Accountability Circle</span><h1>${esc(l.circle)}</h1>
       <p class="muted" style="margin:0">Welcome back, ${esc(l.first)}. Circle code <b>${l.ref}</b></p></div>
-      <a class="btn ghost" href="pack.html" target="_blank">📦 My welcome pack</a></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost" id="refresh">↻ Refresh</button><a class="btn ghost" href="pack.html" target="_blank">📦 My welcome pack</a></div></div>
 
     <section class="card unlock ${open ? 'open' : ''}" aria-live="polite">
       <div class="ring" style="--p:${n / S.UNLOCK_AT * 100}"><div><span><b>${n}</b><br><small>of ${S.UNLOCK_AT}</small></span></div></div>
       <div>${open ? `<span class="eyebrow" style="color:#2b0b10">🔓 Unlocked</span><h2>Your virtual meeting with Imani is unlocked!</h2>
-          <p>${q.length} members bought their digital product through your link. ${l.meeting === 'requested' ? '<b>Request sent:</b> Imani will email you to pick a time.' : 'Pick a time with Imani for your circle.'}</p>
-          ${l.meeting === 'requested' ? '' : '<p style="margin-top:12px"><button class="btn" id="meet">Request my meeting with Imani</button></p>'}`
+          <p>${q.length} members bought their digital product through your link. ${asked ? `<b>${esc(l.meeting)}.</b> Imani will email you at ${esc(l.email)} to pick a time.` : 'Tap the button and Imani will email you to pick a time for your circle.'}</p>
+          ${asked ? '' : '<p style="margin-top:12px"><button class="btn" id="meet">Request my meeting with Imani</button></p>'}<div class="msg" id="mm"></div>`
         : `<span class="eyebrow" style="color:var(--gold)">🔒 Locked · ${S.UNLOCK_AT - n} to go</span><h2>Virtual meeting with Imani</h2>
           <p>When <b>${S.UNLOCK_AT} people</b> buy a digital product and join through your link, your circle unlocks a live virtual meeting with Imani.</p>
           <div class="dots">${Array.from({ length: S.UNLOCK_AT }, (_, i) => `<i class="${i < n ? 'on' : ''}">${i < n ? '✓' : i + 1}</i>`).join('')}</div>`}</div>
@@ -122,26 +116,33 @@ function dashboard(l) {
     <section class="card" style="margin-top:20px">
       <div style="display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap"><div><span class="eyebrow">Your circle</span>
         <h2 style="margin:4px 0 0">${q.length} ${q.length === 1 ? 'member' : 'members'}</h2></div>
-        <span class="small muted">Members buy a digital product before they can join, so everyone here counts toward the ${S.UNLOCK_AT}.</span></div>
+        <span class="small muted">Members buy a digital product before they can join, so everyone here counts toward the ${S.UNLOCK_AT}. Someone bought without your link? Email Imani and she can add them.</span></div>
       ${q.length ? `<div style="overflow:auto"><table><thead><tr><th>Member</th><th>Joined</th><th>Digital product</th><th></th></tr></thead><tbody>
-        ${q.map((m) => `<tr><td><b>${esc(m.first)} ${esc(m.last[0])}.</b></td><td>${when(m.joined)}</td>
-          <td>${esc(S.PRODUCTS[m.product].name)}</td><td><span class="pill">✓ Counts</span></td></tr>`).join('')}</tbody></table></div>`
+        ${q.map((m) => `<tr><td><b>${esc(m.first)} ${esc(m.last)}</b></td><td>${when(m.joined)}</td>
+          <td>${esc(names(m.products))}</td><td><span class="pill">✓ Counts</span></td></tr>`).join('')}</tbody></table></div>`
         : '<p class="muted">No one yet. Share your link to get started!</p>'}
     </section>
   </main>`;
   $('#copy').onclick = async () => { try { await navigator.clipboard.writeText(link); } catch { $('#lnk').select(); document.execCommand('copy'); } $('#copy').textContent = 'Copied ✓'; };
   if (navigator.share) { const b = $('#nshare'); b.classList.remove('hidden'); b.onclick = () => navigator.share({ title: l.circle, url: link }).catch(() => {}); }
   $('#dlqr').href = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent($('.qr svg').outerHTML);
-  $('#meet')?.addEventListener('click', () => { S.requestMeeting();
-    location.href = `mailto:${S.IMANI}?subject=${encodeURIComponent(`Circle meeting unlocked: ${l.circle} (${l.ref})`)}&body=${encodeURIComponent(`Hi Imani,\n\nMy circle "${l.circle}" reached ${q.length} members. We'd love to book our virtual meeting.\n\n${l.first} ${l.last}`)}`;
-    setTimeout(render, 500); });
-  demoBar('<button data-d="join">+ Member buys &amp; joins via my link</button>');
+  $('#meet')?.addEventListener('click', async (e) => { busy(e.target, true, 'Sending…');
+    try { dashboard(await S.requestMeeting()); toast('Request sent to Imani'); } catch (err) { busy(e.target, false); say($('#mm'), err.message); } });
+  $('#refresh').onclick = (e) => { busy(e.target, true, 'Refreshing…'); render(); };
 }
 
-function render() {
-  const s = S.session(), l = S.me();
-  if (!s || !l) return loginView();
-  if (s.mustSet && !l.pw) return passwordView(true);
-  dashboard(l);
+async function render() {
+  const s = S.session();
+  if (!s) return loginView();
+  if (!app.innerHTML) app.innerHTML = '<main class="wrap"><p class="muted" style="padding:60px 0;text-align:center">Loading your circle…</p></main>';
+  try {
+    const l = await S.me();
+    if (!l) return loginView('Your session ended. Please log in again.');
+    if (S.session()?.mustSet) return passwordView(true);
+    dashboard(l);
+  } catch (err) {
+    app.innerHTML = `<main class="wrap" style="max-width:520px"><div class="card"><h2>We couldn't load your circle</h2><p class="muted">${esc(err.message)}</p><button class="btn" id="again">Try again</button></div></main>`;
+    $('#again').onclick = () => { app.innerHTML = ''; render(); };
+  }
 }
 render();

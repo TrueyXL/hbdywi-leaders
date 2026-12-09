@@ -1,13 +1,14 @@
-import * as S from './store.js?v=20261209d';
-import { qrSvg } from './qr.js?v=20261209d';
+import * as S from './store.js?v=20261209e';
+import { qrSvg } from './qr.js?v=20261209e';
 const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-// Admin can open any leader's pack (?id=); a leader sees their own.
-const qs = new URLSearchParams(location.search), id = qs.get('id'), t = qs.get('t');
-const l = t ? S.readToken(t) : id ? S.byId(id) : S.me();
+// ?t= = a leader's personal token (thank-you page, admin); otherwise the logged-in leader.
+const qs = new URLSearchParams(location.search), t = qs.get('t');
 const el = document.getElementById('pack');
+let l = t ? S.readToken(t) : null;
+if (!l && !t) { el.innerHTML = '<p class="muted" style="text-align:center;padding:60px 0">Loading your pack…</p>'; l = await S.me().catch(() => null); if (l) l.code = null; }
 if (!l) { el.innerHTML = '<main class="wrap"><div class="card"><h2>Please log in first</h2><a class="btn" href="./">Log in</a></div></main>'; }
 else {
-  const p = S.PRODUCTS[l.product], link = S.shareLink(l), portal = 'https://leaders.imanigreen.com';
+  const p = S.PRODUCTS[l.product] || S.PRODUCTS.bundle, link = S.shareLink(l), portal = 'https://leaders.imanigreen.com';
   const acc = (S.UNLOCKS[l.product] || []).map((k) => { const a = S.ACCESS[k]; return `<li>${a.label ? `<a href="${a.url}"><b>${a.label}</b></a>` : '<b>Audiobook</b>'}<br><span class="muted">${a.hint}</span></li>`; }).join('');
   el.innerHTML = `<section class="sheet">
     <div class="ph"><img src="img/cover.jpg" alt=""><div><div class="sc">Thank you, ${esc(l.first)}!</div><h1>Your Leader Welcome Pack</h1>

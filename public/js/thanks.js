@@ -1,16 +1,15 @@
-import * as S from './store.js?v=20261209d';
-import { qrSvg } from './qr.js?v=20261209d';
+import * as S from './store.js?v=20261209e';
+import { qrSvg } from './qr.js?v=20261209e';
 const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const q = new URLSearchParams(location.search), el = document.getElementById('ty');
-// ?t= is the customer's personal link (made in admin). ?id= lets admin preview any leader.
-const l = q.get('t') ? S.readToken(q.get('t')) : q.get('id') ? S.byId(q.get('id')) : null;
+// ?t= is the customer's personal link (in their welcome email and on the admin page).
+const l = q.get('t') ? S.readToken(q.get('t')) : null;
 
 if (!l) {
   el.innerHTML = `<main class="wrap"><div class="card bad"><h2>This link is incomplete</h2>
     <p>Please open the full link from your thank-you email or text, or contact Imani at <a href="mailto:${S.IMANI}">${S.IMANI}</a>.</p>
     <a class="btn" href="./">Go to the leader login</a></div></main>`;
 } else {
-  if (q.get('t')) S.importLeader(l);
   const p = S.PRODUCTS[l.product] || S.PRODUCTS.bundle, has = S.UNLOCKS[l.product] || [], link = S.shareLink(l);
   const loginUrl = `${S.PORTAL}/?email=${encodeURIComponent(l.email)}`;
   const guidePng = S.SITE + '/files/add-ebook-to-your-phone.png', guidePdf = S.SITE + '/files/add-ebook-to-your-phone.pdf';
@@ -66,14 +65,14 @@ if (!l) {
       <p class="lead">Your private leader dashboard at <b>leaders.imanigreen.com</b> shows how many people joined through your link, what each one bought, and your progress to the meeting with Imani.</p>
       <div class="card" style="margin-bottom:18px"><h3>Your login details</h3><dl class="creds">
         <dt>Website</dt><dd><a href="${loginUrl}"><b>leaders.imanigreen.com</b></a></dd><dt>Email</dt><dd>${esc(l.email)}</dd>
-        <dt>Access code</dt><dd><code>${esc(l.code || 'Already used ✓')}</code><div class="small muted">One-time code. It stops working once you set your password. Keep it private.</div></dd></dl>
+        <dt>Access code</dt><dd><code>${esc(l.code || 'Already used ✓')}</code><div class="small muted">One-time code for your first log in. It stops working once you set your password; after that, use your password. Keep it private.</div></dd></dl>
         <a class="btn" href="${loginUrl}">Log in now</a></div>
       <div class="flow">
         <div><b>Open the leader site</b><p class="small" style="margin:6px 0 0">Go to <b>leaders.imanigreen.com</b> or tap <b>Log in now</b> above.</p></div>
         <div><b>Enter your email and access code</b><p class="small" style="margin:6px 0 0">Email <b>${esc(l.email)}</b> and in the password box type your code:</p><b class="k">${esc(l.code || '—')}</b></div>
         <div><b>Choose your own password</b><p class="small" style="margin:6px 0 0">You'll be asked to make a password (at least 8 characters). From then on you log in with your email and that password.</p></div>
         <div><b>See your dashboard</b><p class="small" style="margin:6px 0 0">Your member count, who bought what, your invite link and QR, and the button to book Imani once you reach ${S.UNLOCK_AT}.</p></div></div>
-      <p class="small muted" style="margin-top:12px">Forgot your password later? Tap <b>Forgot your password?</b> on the login page and we'll send you a new way in.</p></section>
+      <p class="small muted" style="margin-top:12px">Forgot your password later? Tap <b>Forgot your password?</b> on the login page and we'll email you a new access code.</p></section>
 
     <section class="blk" id="unlock"><div class="card unl"><div class="num"><i>4</i><h2>Unlock a live meeting with Imani</h2></div>
       <p>When <b style="color:#fff">${S.UNLOCK_AT} people</b> buy a digital product (Digital Book, Audiobook or the Complete Bundle) and join through your link, your circle unlocks a <b style="color:#fff">live virtual meeting with Imani</b>.</p>
