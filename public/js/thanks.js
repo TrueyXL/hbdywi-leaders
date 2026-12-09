@@ -1,5 +1,5 @@
-import * as S from './store.js?v=20261209c';
-import { qrSvg } from './qr.js?v=20261209c';
+import * as S from './store.js?v=20261209d';
+import { qrSvg } from './qr.js?v=20261209d';
 const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const q = new URLSearchParams(location.search), el = document.getElementById('ty');
 // ?t= is the customer's personal link (made in admin). ?id= lets admin preview any leader.
@@ -40,7 +40,7 @@ if (!l) {
   el.innerHTML = `
   <div class="hero"><div class="wrap"><img src="img/cover.jpg" alt="How Bad Do You Want It? Volume One"><div>
     <div class="sc">Thank you, ${esc(l.first)}!</div><h1>Your order is confirmed.</h1>
-    <p>You bought <b style="color:#fff">${esc(p.name)}</b> and you're now the leader of the <b style="color:#fff">${esc(l.circle)}</b> Accountability Circle. Everything you need is on this page: your downloads, your personal invite link and your leader login. Bookmark it.</p>
+    <p>You bought <b style="color:#fff">${esc(p.name)}</b> and you're now leading your own Accountability Circle, <b style="color:#fff">${esc(l.circle)}</b>. Everything you need is on this page: your downloads, your personal invite link and your leader login. Bookmark it.</p>
     <div class="receipt"><span>Order: <b>${esc(p.name)}</b></span>${p.note ? `<span>${esc(p.note)}</span>` : ''}<span>Circle: <b>${esc(l.circle)}</b></span><span>Circle code: <b>${esc(l.ref)}</b></span></div></div></div></div>
   <nav class="toc" aria-label="On this page"><div class="wrap"><a href="#downloads"><i>1</i>Your downloads</a><a href="#link"><i>2</i>Your invite link</a><a href="#login"><i>3</i>Your leader login</a><a href="#unlock"><i>4</i>Meet Imani at ${S.UNLOCK_AT}</a><a href="#help">Questions</a></div></nav>
   <main class="wrap" style="padding-top:0">
