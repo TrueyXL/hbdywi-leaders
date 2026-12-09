@@ -100,3 +100,20 @@ export function createLeader({ first, last, email, circle, product }) {
   d.leaders.push(l); save(d); return l;
 }
 export const byId = (id) => db().leaders.find((l) => l.id === id);
+
+// ---------- personal thank-you link (one link per customer, works on any device) ----------
+// Everything the page needs rides in ?t= so the link works before a real backend exists.
+const b64u = (s) => btoa(unescape(encodeURIComponent(s))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const unb64u = (s) => decodeURIComponent(escape(atob(s.replace(/-/g, '+').replace(/_/g, '/'))));
+export const PORTAL = 'https://leaders.imanigreen.com';
+export const thankYouToken = (l) => b64u(JSON.stringify({ f: l.first, l: l.last, e: l.email, c: l.circle, r: l.ref, k: l.code, p: l.product }));
+export const thankYouLink = (l) => `${PORTAL}/thanks.html?t=${thankYouToken(l)}`;
+export function readToken(t) {
+  try { const o = JSON.parse(unb64u(t)); if (!o.e || !o.r) return null;
+    return { first: o.f, last: o.l || '', email: o.e, circle: o.c, ref: o.r, code: o.k, product: o.p || 'bundle' }; } catch { return null; }
+}
+/** Demo bridge: opening the thank-you link registers the leader in this browser so the login works here. */
+export function importLeader(x) {
+  const d = db(); if (find(d, x.email)) return;
+  d.leaders.push({ id: 'T' + x.ref, ...x, pw: null, created: Date.now(), meeting: null }); save(d);
+}
