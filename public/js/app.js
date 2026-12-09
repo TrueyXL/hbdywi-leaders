@@ -1,4 +1,4 @@
-import * as S from './store.js?v=20261208b';
+import * as S from './store.js?v=20261209a';
 const $ = (s, r = document) => r.querySelector(s);
 const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const app = $('#app'), who = $('#who');
@@ -6,7 +6,7 @@ const when = (t) => new Date(t).toLocaleDateString('en-US', { month: 'short', da
 const say = (el, t, k = 'err') => { el.className = 'msg ' + k; el.textContent = t; };
 const toast = (t) => { const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 2200); };
 
-import { qrSvg } from './qr.js?v=20261208b';
+import { qrSvg } from './qr.js?v=20261209a';
 
 function demoBar(extra = '') {
   if (!S.SHOW_DEMO) return;
@@ -33,7 +33,7 @@ function loginView(note = '') {
     <div class="form"><form id="f" novalidate>
       <h2>Leader log in</h2>
       ${note ? `<p class="msg ok">${note}</p>` : '<p class="muted small">First time? Use the <b>access code</b> from your welcome pack. You\'ll choose your own password right after.</p>'}
-      <div class="field"><label for="em">Email</label><input id="em" name="email" type="email" autocomplete="username" required></div>
+      <div class="field"><label for="em">Email</label><input id="em" name="email" type="email" autocomplete="username" value="${esc(new URLSearchParams(location.search).get('email') || '')}" required></div>
       <div class="field"><label for="pw">Password or access code</label><input id="pw" name="pw" type="password" autocomplete="current-password" required></div>
       <button class="btn block" type="submit">Log in</button>
       <div class="msg" id="m" aria-live="polite"></div>
