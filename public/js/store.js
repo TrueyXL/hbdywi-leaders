@@ -19,7 +19,7 @@ export const ACCESS = {
   ebook: { label: 'Download your Digital Book', url: 'https://trueyxl.github.io/hbdywi-ebook/', hint: 'EPUB for Apple Books, Google Play Books and most reading apps.',
            guide: SITE + '/files/add-ebook-to-your-phone.png' },
   companion: { label: 'Open your Digital Companion', url: 'https://companion.imanigreen.com/?code=HBD-WB9E-945A', hint: 'Your 24-day workbook. Add it to your home screen.' },
-  audio: { label: null, hint: 'Imani emails your audiobook access to the address you used at checkout.' },
+  audio: { label: null, hint: 'Still being recorded: it will be emailed to you as soon as it is ready.' },
 };
 export const UNLOCKS = { ebook: ['ebook'], audio: ['audio'], companion: ['companion'], bundle: ['ebook', 'audio', 'companion'] };
 

@@ -1,5 +1,5 @@
-import * as S from './store.js?v=20261209b';
-import { qrSvg } from './qr.js?v=20261209b';
+import * as S from './store.js?v=20261209c';
+import { qrSvg } from './qr.js?v=20261209c';
 const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const q = new URLSearchParams(location.search), el = document.getElementById('ty');
 // ?t= is the customer's personal link (made in admin). ?id= lets admin preview any leader.
@@ -30,12 +30,11 @@ if (!l) {
         <li><b>Android:</b> in Chrome tap ⋮ › <b>Add to Home screen</b>.</li>
         <li>Now it opens like an app. Do one day at a time with your circle.</li></ol>
       <div class="acts"><a class="btn" href="${S.ACCESS.companion.url}" target="_blank" rel="noopener">Open the Companion</a></div></div>`,
-    audio: `<div class="card prod-c"><span class="tag">Sent by email</span><h3>Audiobook · Vol 1</h3>
-      <p class="small" style="margin:0">The book read aloud, for the car, the gym or a walk. Imani sends your audiobook personally.</p>
-      <ol><li>Watch for an email from Imani at <b>${esc(l.email)}</b>.</li><li>Check your Promotions or Spam folder too.</li>
-        <li>Open the link in the email and press play, or save the files to your phone.</li>
-        <li>Nothing within 48 hours? Email Imani and she'll resend it.</li></ol>
-      <div class="acts"><a class="btn ghost sm" href="mailto:${S.IMANI}?subject=${encodeURIComponent('My audiobook · ' + l.first + ' ' + l.last)}">Email Imani</a></div></div>`,
+    audio: `<div class="card prod-c"><span class="tag">Coming soon</span><h3>Audiobook · Vol 1</h3>
+      <p class="small" style="margin:0">The book read aloud, for the car, the gym or a walk. It's <b>included in your order</b> and is <b>still being recorded</b>.</p>
+      <ol><li>You don't need to do anything.</li><li>As soon as it's ready, it will be emailed to <b>${esc(l.email)}</b>.</li>
+        <li>Thank you for your patience and understanding!</li></ol>
+      <div class="acts"><a class="btn ghost sm" href="mailto:${S.IMANI}?subject=${encodeURIComponent('My audiobook · ' + l.first + ' ' + l.last)}">Questions? Email Imani</a></div></div>`,
   };
   const smsBody = `Join my Accountability Circle "${l.circle}" for How Bad Do You Want It? Sign up here: ${link}`;
   el.innerHTML = `
@@ -46,7 +45,7 @@ if (!l) {
   <nav class="toc" aria-label="On this page"><div class="wrap"><a href="#downloads"><i>1</i>Your downloads</a><a href="#link"><i>2</i>Your invite link</a><a href="#login"><i>3</i>Your leader login</a><a href="#unlock"><i>4</i>Meet Imani at ${S.UNLOCK_AT}</a><a href="#help">Questions</a></div></nav>
   <main class="wrap" style="padding-top:0">
     <section class="blk" id="downloads"><div class="num"><i>1</i><h2>Your digital products</h2></div>
-      <p class="lead">${has.length > 1 ? `Your bundle includes ${has.length} products. Start with the book, use the Companion each day, and listen to the audiobook on the go.` : 'Here is how to get your product.'}</p>
+      <p class="lead">${has.length > 1 ? `Your bundle includes ${has.length} products. Start with the book, use the Companion each day, and listen to the audiobook on the go once it's ready.` : 'Here is how to get your product.'}</p>
       <div class="prods">${['ebook', 'companion', 'audio'].filter((k) => has.includes(k)).map((k) => cards[k]).join('')}</div></section>
 
     <section class="blk" id="link"><div class="num"><i>2</i><h2>Your personal invite link</h2></div>
