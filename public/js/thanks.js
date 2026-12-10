@@ -13,15 +13,18 @@ if (!l) {
   const p = S.PRODUCTS[l.product] || S.PRODUCTS.bundle, has = S.UNLOCKS[l.product] || [], link = S.shareLink(l);
   const loginUrl = `${S.PORTAL}/?email=${encodeURIComponent(l.email)}`;
   const guidePng = S.SITE + '/files/add-ebook-to-your-phone.png', guidePdf = S.SITE + '/files/add-ebook-to-your-phone.pdf';
+  const winPng = S.SITE + '/files/add-ebook-to-your-computer.png', winPdf = S.SITE + '/files/add-ebook-to-your-computer.pdf';
   const cards = {
     ebook: `<div class="card prod-c"><span class="tag">Download</span><h3>Digital Book · Vol 1</h3>
-      <p class="small" style="margin:0">The full book as an <b>EPUB</b> file, the format phone reading apps use. Read it in Apple Books, Google Play Books or any EPUB reader, even offline.</p>
+      <p class="small" style="margin:0">The full book as an <b>EPUB</b> file, the format reading apps use. Read it on your phone, a Windows PC or a Mac.</p>
       <ol><li>Tap <b>Get the eBook</b> below, then tap the download button on that page.</li>
         <li><b>iPhone:</b> open Files › Downloads, tap the book, then Share › <b>Books</b>.</li>
         <li><b>Android:</b> open Play Books › Library › ⋮ › <b>Upload file</b> and pick the book.</li>
+        <li><b>Windows:</b> go to <b>play.google.com/books</b>, sign in, click <b>Upload files</b> and pick the book from Downloads.</li>
+        <li><b>Mac:</b> double-click the file and it opens in Apple Books.</li>
         <li>It stays in your library. Download it again anytime from the same link.</li></ol>
       <div class="acts"><a class="btn" href="${S.ACCESS.ebook.url}" target="_blank" rel="noopener">Get the eBook</a>
-        <a class="btn ghost sm" href="${guidePng}" target="_blank" rel="noopener">Phone guide (picture)</a><a class="btn ghost sm" href="${guidePdf}" target="_blank" rel="noopener">Phone guide (PDF)</a></div></div>`,
+        <a class="btn ghost sm" href="${guidePng}" target="_blank" rel="noopener">Phone guide (picture)</a><a class="btn ghost sm" href="${guidePdf}" target="_blank" rel="noopener">Phone guide (PDF)</a><a class="btn ghost sm" href="${winPng}" target="_blank" rel="noopener">Windows guide (picture)</a><a class="btn ghost sm" href="${winPdf}" target="_blank" rel="noopener">Windows guide (PDF)</a></div></div>`,
     companion: `<div class="card prod-c"><span class="tag">Open online</span><h3>Digital Companion · Vol 1</h3>
       <p class="small" style="margin:0">Your <b>24-day interactive workbook</b>: one short reflection a day, your answers saved as you go. It's the same journey your circle walks together.</p>
       <ol><li>Tap <b>Open the Companion</b>. Your access is already built into the link.</li>
@@ -85,6 +88,7 @@ if (!l) {
       <details><summary>Someone bought without my link. Can it still count?</summary><p>Email Imani with their name and email and she can add them to your circle by hand. To avoid this, always send your exact link.</p></details>
       <details><summary>Can members join before they buy?</summary><p>No. Each member buys a digital product first, then joins your circle. That's why everyone on your dashboard counts.</p></details>
       <details><summary>My eBook won't open on my phone.</summary><p>Follow the <a href="${guidePng}" target="_blank" rel="noopener">phone guide</a>: on iPhone it opens in Apple Books, on Android upload it to Google Play Books.</p></details>
+      <details><summary>Can I read the eBook on a Windows computer?</summary><p>Yes. Windows can't open EPUB books on its own, so follow the <a href="${winPng}" target="_blank" rel="noopener">Windows guide</a>: upload the file to Google Play Books in your browser (it syncs to your phone), or install the free Thorium Reader from the Microsoft Store to read offline.</p></details>
       <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:22px"><a class="btn gold" href="pack.html?t=${encodeURIComponent(q.get('t') || S.thankYouToken(l))}" target="_blank">Open my Leader Welcome Pack (PDF)</a>
         <a class="btn ghost" href="mailto:${S.IMANI}?subject=${encodeURIComponent('Leader question · ' + l.circle)}">Email Imani</a></div></section>
   </main>
